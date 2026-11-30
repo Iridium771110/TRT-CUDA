@@ -34,3 +34,21 @@ target_compile_definitions(customOps PRIVATE TORCH_EXTENSION_NAME=customOps)
 
 message(********* ${TORCH_INCLUDE_DIRS})
 message(********* ${TORCH_LIBRARIES})
+
+=========注意以下可在 3.14版本平替
+#pybind11_add_module(FDPoseExt ${PYBIND_SRC})
+#target_include_directories(FDPoseExt PRIVATE ${INCLUDE_PATHS} ${TORCH_INCLUDE_DIRS})
+#target_link_libraries(FDPoseExt PRIVATE ${LINK_LIBS} ${TORCH_LIBRARIES} pybind11::module 
+#                        /usr/lib/python3.10/config-3.10-x86_64-linux-gnu/libpython3.10.so
+#                        /usr/local/lib/python3.10/dist-packages/torch/lib/libtorch_python.so)
+#target_compile_definitions(FDPoseExt PRIVATE TORCH_EXTENSION_NAME=FDPoseExt
+#       )
+
+add_library(FDPoseExt MODULE ${PYBIND_SRC})
+target_include_directories(FDPoseExt PRIVATE ${INCLUDE_PATHS} ${TORCH_INCLUDE_DIRS}
+        /usr/include/python3.10/
+        )
+target_link_libraries(FDPoseExt PRIVATE ${LINK_LIBS} ${TORCH_LIBRARIES} pybind11::module
+                        /usr/lib/python3.10/config-3.10-x86_64-linux-gnu/libpython3.10.so
+                        /usr/local/lib/python3.10/dist-packages/torch/lib/libtorch_python.so)
+set_target_properties(FDPoseExt PROPERTIES PREFIX "")
