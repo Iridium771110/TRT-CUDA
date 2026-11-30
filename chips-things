@@ -12,3 +12,19 @@ inferv2是一个一次性绑定接口，每次循环都要创建并释放
 
 对齐问题
 目前S600是最后一维64字节对齐，需要注意数据的有效长度
+
+qat/ptq 自定义 api校准模式下
+未设置LinearTemplate情况下 nn.linear 大概会走 ConvDtypeTemplate
+仅在config中设置 allnode int16 大概会走 a16w8 量化
+a16w8 conv = 2*a8w8
+a16w8 MatMul = 4*a8w8
+a16w16 conv = 6*a8w8
+a16w16 MatMul = 10*a8w8
+
+多个module触发合并的情况下可能出现意外的未定义quant类型，需要手动增加
+多个module在上下连接中量化与类型适配可能会有冲突或者意外的覆盖，需要注意前后的连贯
+除了预定义的一些template， 使用nametemplate的时候要注意上游生产者的量化设置，大概率上游输出设置会覆盖下游接收设置
+
+定义中需要单独定义模块才能配置量化，一般算术运算无法通过模块名指定
+部分内部传递需要通过 enable_propagate实现，此处需要配合使用字典 str-qconfig 传入custom_qconfig_mapping参数实现
+部分错误或者意外的quant-dequant 定浮点转换可能需要修改模型结构。常见的手法是需要切断MMA - ADD 之间的连续，插入identity
